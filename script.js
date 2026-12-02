@@ -1,4 +1,6 @@
 {
+const mb=document.querySelector('.menu'),hd=document.querySelector('header');
+if(mb){mb.addEventListener('click',()=>{const o=hd.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.textContent=o?'Fechar':'Menu'});hd.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{hd.classList.remove('open');mb.setAttribute('aria-expanded','false');mb.textContent='Menu'}))}
 const C={verde:'#183A2F',ferr:'#A3471F'};
 const frame=document.getElementById('frame'),svg=document.getElementById('lines');
 if(frame&&svg){
