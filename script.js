@@ -68,3 +68,32 @@ if(q&&c&&jobs){
   q.addEventListener('input',run);c.addEventListener('change',run);run();
 }
 }
+
+{
+const nav=document.getElementById('nav'),head=document.querySelector('header');
+if(nav&&head){
+  const ind=document.createElement('span');ind.className='ind';ind.setAttribute('aria-hidden','true');nav.appendChild(ind);
+  const links=[...nav.querySelectorAll('a:not(.btn)')];
+  const key=a=>{const h=a.getAttribute('href')||'';return h.includes('#')?h.split('#')[1]:h};
+  const byKey=k=>links.find(a=>key(a)===k);
+  const home=!!document.getElementById('topo');
+  const mapa={topo:'topo',recrutamento:'recrutamento.html',servicos:'servicos','rh-continuo':'servicos',calculadora:'servicos',materiais:'materiais','quem-sou':'quem-sou',vagas:'vagas.html',contato:''};
+  const secs=home?[...document.querySelectorAll('main > section[id]')]:[];
+  let atual=null;
+  const pos=()=>{if(!atual){ind.classList.remove('on');return}
+    const r=atual.getBoundingClientRect(),n=nav.getBoundingClientRect();
+    ind.style.width=r.width+'px';ind.style.transform=`translate(${r.left-n.left+nav.scrollLeft}px,${r.bottom-n.top+2}px)`;ind.classList.add('on')};
+  const marcar=a=>{if(a===atual)return;links.forEach(x=>x.classList.toggle('at',x===a));atual=a;pos();
+    if(a&&nav.scrollWidth>nav.clientWidth){const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left||r.right>n.right-24)nav.scrollTo({left:a.offsetLeft-16,behavior:'smooth'})}};
+  const hh=()=>{const h=getComputedStyle(head).position==='sticky'?head.offsetHeight:0;document.documentElement.style.setProperty('--hh',(h+8)+'px');return h};
+  let H=hh();
+  const ver=()=>{if(!home){marcar(nav.querySelector('a[aria-current]'));return}
+    const linha=H+window.innerHeight*0.3;let k='topo';
+    for(const s of secs){if(s.getBoundingClientRect().top<=linha)k=mapa[s.id]||k}
+    marcar(k?byKey(k):null)};
+  let t=0;addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(()=>{t=0;ver()})},{passive:true});
+  new ResizeObserver(()=>{H=hh();pos();ver()}).observe(nav);
+  if(document.fonts)document.fonts.ready.then(pos);
+  ver();
+}
+}
