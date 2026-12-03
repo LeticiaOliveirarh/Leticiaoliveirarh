@@ -1,4 +1,5 @@
 {
+const URL_PLANILHA='';
 const C={verde:'#183A2F',ferr:'#A3471F'};
 const frame=document.getElementById('frame'),svg=document.getElementById('lines');
 if(frame&&svg){
@@ -37,7 +38,7 @@ if(ini){
 const rows=document.getElementById('rows'),lead=document.getElementById('lead');
 if(rows){
   const mats=[['Onboarding: os primeiros 90 dias de quem chega','O que preparar antes do primeiro dia e o que acompanhar nos três primeiros meses.','Guia e checklist','os-primeiros-90-dias-de-quem-chega.pdf?v=2'],['Bem-estar no trabalho sem orçamento','O que a pequena e a média empresa podem fazer pela saúde da equipe a partir do jeito como o trabalho é organizado.','Guia','bem-estar-no-trabalho-sem-orcamento.pdf?v=1'],['Diversidade e inclusão na pequena e na média empresa','Por onde começar, na contratação e no dia a dia da equipe.','Guia'],['NR-1 e riscos psicossociais: o que o dono precisa saber','O que a norma pede e por onde a empresa começa.','Guia'],['Descrição de cargo: modelo e exemplo','Um modelo para preencher e um exemplo pronto.','Modelo'],['Por que as pessoas saem','Como calcular a rotatividade e o que observar antes do pedido de demissão.','Guia e planilha']];
-  const prod=document.body.dataset.prod,URL_PLANILHA='';
+  const prod=document.body.dataset.prod;
   const mem={get(){try{return localStorage.getItem('lo_cad')}catch(e){return null}},set(){try{localStorage.setItem('lo_cad','1')}catch(e){}}};
   const baixar=f=>{const a=document.createElement('a');a.href=f;a.download='';document.body.appendChild(a);a.click();a.remove()};
   let atual=null;
@@ -50,8 +51,11 @@ if(rows){
     mem.set();lead.querySelector('.ok').hidden=false;if(atual[3])baixar(atual[3])});
     document.getElementById('again').addEventListener('click',e=>{e.preventDefault();if(atual&&atual[3])baixar(atual[3])})}
 }
-document.querySelectorAll('form:not(#lead)').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const ok=f.querySelector('.ok');if(ok)ok.hidden=false;
-  if(f.dataset.wa){const v=id=>(document.getElementById(id)||{}).value||'';const msg=`Olá, Letícia! Vim pelo site e quero abrir uma vaga.\nNome: ${v('n1')}\nEmpresa: ${v('e1')}\nWhatsApp: ${v('w1')}\nVaga: ${v('v1')}`;location.href='https://wa.me/5531920023668?text='+encodeURIComponent(msg)}}));
+document.querySelectorAll('form:not(#lead)').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const ok=f.querySelector('.ok');
+  if(f.dataset.wa){const v=id=>((document.getElementById(id)||{}).value||'').trim();
+    if(URL_PLANILHA){const d=new URLSearchParams({tipo:'vaga',nome:v('n1'),empresa:v('e1'),whatsapp:v('w1'),vaga:v('v1')});fetch(URL_PLANILHA,{method:'POST',mode:'no-cors',body:d}).catch(()=>{});f.querySelectorAll('.f,.chk,.acts').forEach(x=>x.hidden=true);if(ok)ok.hidden=false;return}
+    const msg=`Olá, Letícia! Vim pelo site e quero abrir uma vaga.\nNome: ${v('n1')}\nEmpresa: ${v('e1')}\nTelefone: ${v('w1')}\nVaga: ${v('v1')}`;location.href='mailto:recursoshumanosoliv@gmail.com?subject='+encodeURIComponent('Abrir vaga - '+v('e1'))+'&body='+encodeURIComponent(msg);return}
+  if(ok)ok.hidden=false}));
 }
 {
 const q=document.getElementById('fq'),c=document.getElementById('fc'),jobs=document.getElementById('jobs');
