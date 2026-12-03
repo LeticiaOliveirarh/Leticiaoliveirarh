@@ -44,3 +44,14 @@ if(rows&&lead){
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const ok=f.querySelector('.ok');if(ok)ok.hidden=false;
   if(f.dataset.wa){const v=id=>(document.getElementById(id)||{}).value||'';const msg=`Olá, Letícia! Vim pelo site e quero abrir uma vaga.\nNome: ${v('n1')}\nEmpresa: ${v('e1')}\nWhatsApp: ${v('w1')}\nVaga: ${v('v1')}`;location.href='https://wa.me/5531920023668?text='+encodeURIComponent(msg)}}));
 }
+{
+const q=document.getElementById('fq'),c=document.getElementById('fc'),jobs=document.getElementById('jobs');
+if(q&&c&&jobs){
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+  const all=[...jobs.querySelectorAll('.job')],n=document.getElementById('fn'),none=document.getElementById('none');
+  const run=()=>{const t=norm(q.value),cv=c.value;let k=0;
+    all.forEach(a=>{const ok=(!t||a.dataset.q.includes(t))&&(!cv||a.dataset.local===cv);a.hidden=!ok;if(ok)k++});
+    n.textContent=k+(k===1?' vaga':' vagas');none.hidden=k>0;};
+  q.addEventListener('input',run);c.addEventListener('change',run);run();
+}
+}
