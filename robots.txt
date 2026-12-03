@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://leticiaoliveirarh.github.io/Leticiaoliveirarh/sitemap.xml
+Sitemap: https://leticiaoliveirarh.com.br/sitemap.xml
