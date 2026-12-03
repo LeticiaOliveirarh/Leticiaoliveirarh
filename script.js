@@ -37,11 +37,20 @@ if(ini){
 const rows=document.getElementById('rows'),lead=document.getElementById('lead');
 if(rows){
   const mats=[['Onboarding: os primeiros 90 dias de quem chega','O que preparar antes do primeiro dia e o que acompanhar nos três primeiros meses.','Guia e checklist','os-primeiros-90-dias-de-quem-chega.pdf'],['Bem-estar no trabalho em pequenas e médias empresas','Ações possíveis para quem não tem orçamento nem equipe de RH.','Guia'],['NR-1 e riscos psicossociais: o que o dono precisa saber','O que a norma pede e por onde a empresa começa.','Guia'],['Descrição de cargo: modelo e exemplo','Um modelo para preencher e um exemplo pronto.','Modelo'],['Por que as pessoas saem','Como calcular a rotatividade e o que observar antes do pedido de demissão.','Guia e planilha']];
-  const prod=document.body.dataset.prod;
-  rows.innerHTML=mats.map((m,i)=>`<div class="row"><div><h3>${m[0]}</h3><p>${m[1]}</p></div><span class="t">${m[2]}</span>${prod?(m[3]?`<a class="btn line" href="${m[3]}" download>Baixar</a>`:'<span class="soon">Em breve</span>'):`<button class="btn line" type="button" data-i="${i}">Baixar</button>`}</div>`).join('');
-  rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lead)return;lead.hidden=false;lead.querySelector('.ok').hidden=true;document.getElementById('ftitle').textContent='Para baixar "'+mats[b.dataset.i][0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
+  const prod=document.body.dataset.prod,URL_PLANILHA='';
+  const mem={get(){try{return localStorage.getItem('lo_cad')}catch(e){return null}},set(){try{localStorage.setItem('lo_cad','1')}catch(e){}}};
+  const baixar=f=>{const a=document.createElement('a');a.href=f;a.download='';document.body.appendChild(a);a.click();a.remove()};
+  let atual=null;
+  rows.innerHTML=mats.map((m,i)=>`<div class="row"><div><h3>${m[0]}</h3><p>${m[1]}</p></div><span class="t">${m[2]}</span>${(m[3]||!prod)?`<button class="btn line" type="button" data-i="${i}">Baixar</button>`:'<span class="soon">Em breve</span>'}</div>`).join('');
+  rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lead)return;atual=mats[b.dataset.i];
+    if(atual[3]&&(mem.get()||!URL_PLANILHA)&&prod){baixar(atual[3]);return}
+    lead.hidden=false;lead.querySelector('.ok').hidden=true;document.getElementById('ftitle').textContent='Para baixar "'+atual[0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
+  if(lead){lead.addEventListener('submit',e=>{e.preventDefault();if(!atual)return;const v=id=>document.getElementById(id).value.trim();
+    if(URL_PLANILHA){const d=new URLSearchParams({material:atual[0],empresa:v('emp'),email:v('mail'),whatsapp:v('zap'),temrh:v('temrh'),contato:document.getElementById('contato').checked?'Sim':'Não'});fetch(URL_PLANILHA,{method:'POST',mode:'no-cors',body:d}).catch(()=>{})}
+    mem.set();lead.querySelector('.ok').hidden=false;if(atual[3])baixar(atual[3])});
+    document.getElementById('again').addEventListener('click',e=>{e.preventDefault();if(atual&&atual[3])baixar(atual[3])})}
 }
-document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const ok=f.querySelector('.ok');if(ok)ok.hidden=false;
+document.querySelectorAll('form:not(#lead)').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const ok=f.querySelector('.ok');if(ok)ok.hidden=false;
   if(f.dataset.wa){const v=id=>(document.getElementById(id)||{}).value||'';const msg=`Olá, Letícia! Vim pelo site e quero abrir uma vaga.\nNome: ${v('n1')}\nEmpresa: ${v('e1')}\nWhatsApp: ${v('w1')}\nVaga: ${v('v1')}`;location.href='https://wa.me/5531920023668?text='+encodeURIComponent(msg)}}));
 }
 {
