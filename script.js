@@ -14,14 +14,24 @@ if(frame&&svg){
   const roL=new ResizeObserver(drawL);roL.observe(frame);
 }
 const ts=document.getElementById('track');
-if(ts){
-  const drawT=()=>{
-    const W=ts.clientWidth;if(!W)return;
-    let p=[C.verde,C.verde,C.ferr].map((c,i)=>`<line x1="6" y1="${8+i*14}" x2="${W-6}" y2="${8+i*14}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`).join('');
-    for(let k=0;k<4;k++){const x=k*(W+28)/4;p+=`<rect x="${x}" y="0" width="14" height="44" fill="#F7F8F6"/><circle cx="${x+7}" cy="22" r="9" fill="#F7F8F6" stroke="${C.ferr}" stroke-width="4"/>`}
-    ts.innerHTML=p;
-  };
-  const roT=new ResizeObserver(drawT);roT.observe(ts);
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let trackP=quieto?1:0;
+const drawT=()=>{if(!ts)return;
+  const W=ts.clientWidth;if(!W)return;const cx=[0,1,2,3].map(k=>k*(W+28)/4+7);
+  let p=`<defs><clipPath id="tclip"><rect x="0" y="0" width="${Math.max(0,Math.min(1,trackP))*W}" height="44"/></clipPath></defs>`;
+  p+=[0,1,2].map(i=>`<line x1="6" y1="${8+i*14}" x2="${W-6}" y2="${8+i*14}" stroke="#C9CFC6" stroke-width="6" stroke-linecap="round"/>`).join('');
+  p+='<g clip-path="url(#tclip)">'+[C.verde,C.verde,C.ferr].map((c,i)=>`<line x1="6" y1="${8+i*14}" x2="${W-6}" y2="${8+i*14}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`).join('')+'</g>';
+  cx.forEach(x=>{const on=trackP*W>=x-8;p+=`<rect x="${x-7}" y="0" width="14" height="44" fill="#F7F8F6"/><circle cx="${x}" cy="22" r="9" fill="${on?C.ferr:'#F7F8F6'}" stroke="${on?C.ferr:'#C9CFC6'}" stroke-width="4"/>`});
+  ts.innerHTML=p;};
+if(ts){const roT=new ResizeObserver(drawT);roT.observe(ts);}
+const stepsBox=document.querySelector('.steps');
+if(stepsBox&&!quieto){
+  const passos=[...stepsBox.children];stepsBox.classList.add('dim');
+  const acender=()=>{const H=innerHeight,trilho=ts&&ts.clientWidth>0;
+    if(trilho){const t=stepsBox.getBoundingClientRect().top;trackP=Math.max(0,Math.min(1,(H*0.8-t)/(H*0.45)));drawT();
+      passos.forEach((d,i)=>d.classList.toggle('on',trackP>=i/3-0.01))}
+    else passos.forEach(d=>d.classList.toggle('on',d.getBoundingClientRect().top<H*0.72))};
+  let tq=0;addEventListener('scroll',()=>{if(!tq)tq=requestAnimationFrame(()=>{tq=0;acender()})},{passive:true});addEventListener('resize',acender);acender();
 }
 const ini=document.getElementById('ini');
 if(ini){
@@ -45,7 +55,7 @@ if(rows){
   rows.innerHTML=mats.map((m,i)=>`<div class="row"><div><h3>${m[0]}</h3><p>${m[1]}</p></div><span class="t">${m[2]}</span>${(m[3]||!prod)?`<button class="btn line" type="button" data-i="${i}">Baixar</button>`:'<span class="soon">Em breve</span>'}</div>`).join('');
   rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lead)return;atual=mats[b.dataset.i];
     if(atual[3]&&(mem.get()||!URL_PLANILHA)&&prod){baixar(atual[3]);return}
-    lead.hidden=false;lead.querySelector('.ok').hidden=true;document.getElementById('ftitle').textContent='Para baixar "'+atual[0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
+    const estava=lead.hidden;lead.hidden=false;lead.querySelector('.ok').hidden=true;if(estava&&!quieto){const pt=getComputedStyle(lead).paddingTop;lead.style.overflow='hidden';lead.animate([{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px'},{height:lead.offsetHeight+'px',opacity:1,paddingTop:pt,paddingBottom:pt}],{duration:380,easing:'ease'}).onfinish=()=>{lead.style.overflow=''}}document.getElementById('ftitle').textContent='Para baixar "'+atual[0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
   if(lead){lead.addEventListener('submit',e=>{e.preventDefault();if(!atual)return;const v=id=>document.getElementById(id).value.trim();
     if(URL_PLANILHA){const d=new URLSearchParams({material:atual[0],empresa:v('emp'),email:v('mail'),whatsapp:v('zap'),temrh:v('temrh'),contato:document.getElementById('contato').checked?'Sim':'Não'});fetch(URL_PLANILHA,{method:'POST',mode:'no-cors',body:d}).catch(()=>{})}
     mem.set();lead.querySelector('.ok').hidden=false;if(atual[3])baixar(atual[3])});
@@ -95,5 +105,32 @@ if(nav&&head){
   new ResizeObserver(()=>{H=hh();pos();ver()}).observe(nav);
   if(document.fonts)document.fonts.ready.then(pos);
   ver();
+}
+}
+
+{
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('touchstart',()=>{},{passive:true});
+if(!quieto){
+  // logo se desenhando (página inicial)
+  if(document.getElementById('topo')){document.querySelectorAll('header .logo svg g path').forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1300,delay:200+i*160,easing:'ease',fill:'backwards'})});document.querySelector('.hero .proof')?.classList.add('grow')}
+  // blocos que chegam ao rolar
+  const alvo='.sit>div,.serv .grid>div,.opt,.steps>div,#rows>.row,.jobs>.job,.who img';
+  const ioR=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.classList.add('in');ioR.unobserve(el);setTimeout(()=>{el.classList.remove('rv','in');el.style.transitionDelay=''},900)}}),{rootMargin:'0px 0px -8% 0px'});
+  const preparar=()=>document.querySelectorAll(alvo).forEach(el=>{if(el.classList.contains('rv'))return;const irm=[...el.parentElement.children].indexOf(el);el.style.transitionDelay=(irm%3)*90+'ms';el.classList.add('rv');ioR.observe(el)});
+  preparar();
+  // número que conta
+  const big=document.querySelector('.big');
+  if(big){const alvoN=parseInt(big.textContent),suf=big.textContent.replace(/[0-9]/g,'');big.style.minWidth=big.offsetWidth+'px';big.textContent='0';
+    const ioN=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;ioN.disconnect();const t0=performance.now(),d=1400;
+      const f=t=>{const k=Math.min(1,(t-t0)/d);big.textContent=Math.round(alvoN*(1-(1-k)**3))+(k===1?suf:'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.6});ioN.observe(big)}
+  // perguntas abrindo e fechando
+  document.querySelectorAll('.faq details').forEach(d=>{const sm=d.querySelector('summary');let an=null;
+    sm.addEventListener('click',e=>{e.preventDefault();if(an)an.cancel();const de=d.offsetHeight;
+      if(d.open){const ate=sm.offsetHeight+parseFloat(getComputedStyle(d).paddingTop)*2;an=d.animate([{height:de+'px'},{height:ate+'px'}],{duration:300,easing:'ease'});an.onfinish=()=>{d.open=false;an=null}}
+      else{d.open=true;const ate=d.offsetHeight;an=d.animate([{height:de+'px'},{height:ate+'px'}],{duration:300,easing:'ease'});an.onfinish=()=>{an=null}}})});
+  // aviso no botão do WhatsApp, uma vez por visita
+  const wa=document.querySelector('a.wa');let ja=false;try{ja=sessionStorage.getItem('lo_wa')}catch(e){}
+  if(wa&&!ja)setTimeout(()=>{wa.classList.add('pulse');try{sessionStorage.setItem('lo_wa','1')}catch(e){}},4000);
 }
 }
