@@ -35,11 +35,11 @@ if(ini){
   ['ini','fim','des'].forEach(id=>document.getElementById(id).addEventListener('input',calc));calc();
 }
 const rows=document.getElementById('rows'),lead=document.getElementById('lead');
-if(rows&&lead){
+if(rows){
   const mats=[['Onboarding: os primeiros 90 dias de quem chega','O que preparar antes do primeiro dia e o que acompanhar nos três primeiros meses.','Checklist'],['Bem-estar no trabalho em pequenas e médias empresas','Ações possíveis para quem não tem orçamento nem equipe de RH.','Guia'],['NR-1 e riscos psicossociais: o que o dono precisa saber','O que a norma pede e por onde a empresa começa.','Guia'],['Descrição de cargo: modelo e exemplo','Um modelo para preencher e um exemplo pronto.','Modelo'],['Por que as pessoas saem','Como calcular a rotatividade e o que observar antes do pedido de demissão.','Guia e planilha']];
   const prod=document.body.dataset.prod;
   rows.innerHTML=mats.map((m,i)=>`<div class="row"><div><h3>${m[0]}</h3><p>${m[1]}</p></div><span class="t">${m[2]}</span>${prod?'<span class="soon">Em breve</span>':`<button class="btn line" type="button" data-i="${i}">Baixar</button>`}</div>`).join('');
-  rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lead.hidden=false;lead.querySelector('.ok').hidden=true;document.getElementById('ftitle').textContent='Para baixar "'+mats[b.dataset.i][0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
+  rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lead)return;lead.hidden=false;lead.querySelector('.ok').hidden=true;document.getElementById('ftitle').textContent='Para baixar "'+mats[b.dataset.i][0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
 }
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const ok=f.querySelector('.ok');if(ok)ok.hidden=false;
   if(f.dataset.wa){const v=id=>(document.getElementById(id)||{}).value||'';const msg=`Olá, Letícia! Vim pelo site e quero abrir uma vaga.\nNome: ${v('n1')}\nEmpresa: ${v('e1')}\nWhatsApp: ${v('w1')}\nVaga: ${v('v1')}`;location.href='https://wa.me/5531920023668?text='+encodeURIComponent(msg)}}));

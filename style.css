@@ -169,6 +169,6 @@ footer .logo{width:130px;filter:brightness(0) invert(1)}
 .jd .sal-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .jd .bh{margin-top:22px}
 .jd .nota{color:var(--mute);font-size:15px;margin:14px 0 0}
-@media(max-width:600px){.filt{grid-template-columns:minmax(0,1fr);padding:16px}.job .go{display:none}}
+@media(max-width:600px){.filt{grid-template-columns:minmax(0,1fr);padding:16px}.job .go{font-size:0}.job .go::after{font-size:22px}.job{grid-template-columns:minmax(0,1fr) auto}}
 .band.jd{padding-top:clamp(28px,4vw,48px)}
 .jd>.in>.sal{display:inline-block;min-width:min(260px,100%)}
