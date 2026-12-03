@@ -104,7 +104,7 @@ input,select,textarea{font:16px "Fira Sans",sans-serif;padding:11px 12px;border:
 .chk input{width:20px;height:20px;flex:none;margin-top:2px}
 .ok{grid-column:1/-1;background:#fff;padding:12px 14px;color:var(--verde)}
 .who .in{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,80px);align-items:center}
-.who img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 25%;display:block}
+.who img{width:100%;height:auto;display:block}
 .who .name{font-size:24px;font-weight:600;color:var(--ferr);margin:18px 0 2px}
 .who .cred{font-weight:500;color:var(--verde);margin-bottom:18px}
 .vagas{background:var(--soft);padding-block:40px}
