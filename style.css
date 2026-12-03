@@ -172,3 +172,10 @@ footer .logo{width:130px;filter:brightness(0) invert(1)}
 @media(max-width:600px){.filt{grid-template-columns:minmax(0,1fr);padding:16px}.job .go{font-size:0}.job .go::after{font-size:22px}.job{grid-template-columns:minmax(0,1fr) auto}}
 .band.jd{padding-top:clamp(28px,4vw,48px)}
 .jd>.in>.sal{display:inline-block;min-width:min(260px,100%)}
+.cand{border-top:1px solid var(--liq)}
+.cand>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:10px 40px;padding:24px 0;border-bottom:1px solid var(--liq)}
+.cand h2{font-size:24px}
+.cand p{margin:0;color:var(--mute)}
+.cand-note{margin:20px 0 0;color:var(--verde);font-weight:500}
+.cand-sep{margin:20px 0 0;font-size:15px;color:var(--mute)}
+@media(max-width:600px){.cand>div{grid-template-columns:minmax(0,1fr)}}
