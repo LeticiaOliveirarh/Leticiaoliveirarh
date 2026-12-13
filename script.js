@@ -53,7 +53,7 @@ if(rows){
   const baixar=f=>{const a=document.createElement('a');a.href=f;a.download='';document.body.appendChild(a);a.click();a.remove()};
   let atual=null;
   const capa=['c1','c2','c3'];
-  rows.innerHTML=mats.map((m,i)=>`<div class="bk"><div class="cover ${capa[i%3]}"><img src="${i%3===2?'simbolo.svg':'simbolo-neg.svg'}" alt=""><span>${m[0].split(':')[0]}</span></div><p class="t">${m[2]}</p><h3>${m[0]}</h3><p>${m[1]}</p>${(m[3]||!prod)?`<button class="btn line" type="button" data-i="${i}">Baixar grátis</button>`:'<span class="soon">Em breve</span>'}</div>`).join('');
+  rows.innerHTML=mats.map((m,i)=>`<div class="bk"><div class="cover ${capa[i%3]}"><img src="${i%3===2?'simbolo.svg':'simbolo-neg.svg'}" alt=""><span>${m[0].split(':')[0]}</span></div><p class="t">${m[2]}</p><h3>${m[0]}</h3><p>${m[1]}</p>${(m[3]||!prod)?`<button class="btn line" type="button" data-i="${i}">Baixar gratuitamente</button>`:'<span class="soon">Em breve</span>'}</div>`).join('');
   rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lead)return;atual=mats[b.dataset.i];
     if(atual[3]&&(mem.get()||!URL_PLANILHA)&&prod){baixar(atual[3]);return}
     const estava=lead.hidden;lead.hidden=false;lead.querySelector('.ok').hidden=true;if(estava&&!quieto){const pt=getComputedStyle(lead).paddingTop;lead.style.overflow='hidden';lead.animate([{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px'},{height:lead.offsetHeight+'px',opacity:1,paddingTop:pt,paddingBottom:pt}],{duration:380,easing:'ease'}).onfinish=()=>{lead.style.overflow=''}}document.getElementById('ftitle').textContent='Para baixar "'+atual[0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
