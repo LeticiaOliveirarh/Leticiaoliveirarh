@@ -52,7 +52,8 @@ if(rows){
   const mem={get(){try{return localStorage.getItem('lo_cad')}catch(e){return null}},set(){try{localStorage.setItem('lo_cad','1')}catch(e){}}};
   const baixar=f=>{const a=document.createElement('a');a.href=f;a.download='';document.body.appendChild(a);a.click();a.remove()};
   let atual=null;
-  rows.innerHTML=mats.map((m,i)=>`<div class="row"><div><h3>${m[0]}</h3><p>${m[1]}</p></div><span class="t">${m[2]}</span>${(m[3]||!prod)?`<button class="btn line" type="button" data-i="${i}">Baixar</button>`:'<span class="soon">Em breve</span>'}</div>`).join('');
+  const capa=['c1','c2','c3'];
+  rows.innerHTML=mats.map((m,i)=>`<div class="bk"><div class="cover ${capa[i%3]}"><img src="${i%3===2?'simbolo.svg':'simbolo-neg.svg'}" alt=""><span>${m[0].split(':')[0]}</span></div><p class="t">${m[2]}</p><h3>${m[0]}</h3><p>${m[1]}</p>${(m[3]||!prod)?`<button class="btn line" type="button" data-i="${i}">Baixar grátis</button>`:'<span class="soon">Em breve</span>'}</div>`).join('');
   rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lead)return;atual=mats[b.dataset.i];
     if(atual[3]&&(mem.get()||!URL_PLANILHA)&&prod){baixar(atual[3]);return}
     const estava=lead.hidden;lead.hidden=false;lead.querySelector('.ok').hidden=true;if(estava&&!quieto){const pt=getComputedStyle(lead).paddingTop;lead.style.overflow='hidden';lead.animate([{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px'},{height:lead.offsetHeight+'px',opacity:1,paddingTop:pt,paddingBottom:pt}],{duration:380,easing:'ease'}).onfinish=()=>{lead.style.overflow=''}}document.getElementById('ftitle').textContent='Para baixar "'+atual[0].split(':')[0]+'", preencha';lead.scrollIntoView({block:'nearest'});document.getElementById('emp').focus({preventScroll:true})});
@@ -87,7 +88,7 @@ if(nav&&head){
   const key=a=>{const h=a.getAttribute('href')||'';return h.includes('#')?h.split('#')[1]:h};
   const byKey=k=>links.find(a=>key(a)===k);
   const home=!!document.getElementById('topo');
-  const mapa={topo:'topo',recrutamento:'recrutamento.html',servicos:'servicos','rh-continuo':'servicos',calculadora:'servicos',materiais:'materiais','quem-sou':'quem-sou',vagas:'vagas.html',contato:''};
+  const mapa={topo:'topo',recrutamento:'servicos',servicos:'servicos',como:'como',calculadora:'como',depoimentos:'',materiais:'materiais','quem-sou':'quem-sou',contato:'','para-candidatos':''};
   const secs=home?[...document.querySelectorAll('main > section[id]')]:[];
   let atual=null;
   const pos=()=>{if(!atual){ind.classList.remove('on');return}
@@ -115,7 +116,7 @@ if(!quieto){
   // logo se desenhando (página inicial)
   if(document.getElementById('topo')){document.querySelectorAll('header .logo svg g path').forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1300,delay:200+i*160,easing:'ease',fill:'backwards'})});document.querySelector('.hero .proof')?.classList.add('grow')}
   // blocos que chegam ao rolar
-  const alvo='.sit>div,.serv .grid>div,.opt,.steps>div,#rows>.row,.jobs>.job,.who img';
+  const alvo='.sit>div,.serv .grid>div,.opt,.steps>div,#rows>.row,#rows>.bk,.dlist>figure,.jobs>.job,.who img';
   const ioR=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.classList.add('in');ioR.unobserve(el);setTimeout(()=>{el.classList.remove('rv','in');el.style.transitionDelay=''},900)}}),{rootMargin:'0px 0px -8% 0px'});
   const preparar=()=>document.querySelectorAll(alvo).forEach(el=>{if(el.classList.contains('rv'))return;const irm=[...el.parentElement.children].indexOf(el);el.style.transitionDelay=(irm%3)*90+'ms';el.classList.add('rv');ioR.observe(el)});
   preparar();
