@@ -362,8 +362,7 @@ footer.ft .legal a{display:inline;color:#fff;text-decoration:underline}
 .home .serv .dest a{margin-top:auto;padding-top:14px;font-weight:500}
 .home .serv .dest+.grid{margin-top:20px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .dlist figure,.dlist figure:nth-child(2),.dlist figure:nth-child(3){border-left:0}
-.dlist figure::before{content:"\201C";display:block;font:600 64px/0.6 "Fira Sans Extra Condensed",sans-serif;color:var(--arg);height:26px}
-.dlist blockquote{margin-top:-18px}
+.dlist figcaption{border-top:1px solid var(--soft);padding-top:14px}
 .home .calc .box .calc-cta{grid-column:1/-1;margin:0;color:var(--mute);font-size:15px}
 .home .calc .box .calc-cta a{color:var(--ferr);font-weight:500}
 @media(max-width:900px){
