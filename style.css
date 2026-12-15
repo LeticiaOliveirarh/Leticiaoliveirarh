@@ -351,3 +351,6 @@ footer.ft .legal a{display:inline;color:#fff;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.lt::after{transition:none}}
 .page-head .tips{font-size:16px;margin-top:10px}
 .page-head .tips a{font-weight:500}
+.emp{border-top:1px solid var(--liq);margin-top:44px;padding-top:30px}
+.emp h2{margin-top:0;font-size:22px}
+.emp .acts{margin-top:18px}

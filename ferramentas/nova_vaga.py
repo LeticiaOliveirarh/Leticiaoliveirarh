@@ -18,6 +18,7 @@ O script cria vaga-<titulo>-<cidade>.html, inclui o cartão em vagas.html
 Depois de publicar, peça a indexação da URL nova no Search Console.
 """
 import json, re, sys, os, html, unicodedata, datetime
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://leticiaoliveirarh.com.br"
@@ -53,6 +54,14 @@ s = s.replace(f"{SITE}/{MOLDE}", url)
 s = s.replace('Eletricista, Brumadinho - MG | ' + EMPRESA, novo_t)
 
 # corpo
+WA = "https://wa.me/5531920023668?text="
+EMP = ('<div class="emp"><h2>Sua empresa também precisa contratar?</h2>'
+       '<p>Eu conduzo a vaga do começo ao fim, e você recebe só os finalistas, cada um com um parecer escrito.</p>'
+       '<div class="acts"><a class="btn line" href="recrutamento.html">Ver como funciona</a>'
+       '<a class="quiet" href="' + WA + 'Ol%C3%A1%2C%20Let%C3%ADcia!%20Vim%20pelo%20site%20e%20quero%20conversar%20sobre%20a%20minha%20empresa.">'
+       'Conversar no WhatsApp</a></div></div>')
+msg = f"Olá, Letícia! Vim pelo site e tenho uma dúvida sobre a vaga de {titulo[0].lower()+titulo[1:]} ({local})."
+s = re.sub(r'<a class="wa" href="[^"]+"', lambda m: '<a class="wa" href="' + html.escape(WA + quote(msg)) + '"', s, count=1)
 ul = lambda xs: "<ul>" + "".join(f"<li>{esc(x)}</li>" for x in xs) + "</ul>"
 sal_html = f'<p class="sal"><small>Salário</small>{esc(salario)}</p>' if salario else ""
 ben_html = f'<h3 class="bh">Benefícios</h3>{ul(bens)}' if bens else ""
@@ -76,6 +85,7 @@ corpo = f'''<section class="page-head band">
       <p>Envie seu currículo para <strong>{EMAIL}</strong> com o assunto "{esc(assunto)}".</p>
       <a class="btn" href="mailto:{EMAIL}?subject={assunto.replace(" ", "%20")}">Enviar currículo por e-mail</a>
     </div>
+    {EMP}
   </div>
 </section>'''
 a = s.index('<main>') + len('<main>'); b = s.index('</main>')
