@@ -47,7 +47,7 @@ if(ini){
 }
 const rows=document.getElementById('rows'),lead=document.getElementById('lead');
 if(rows){
-  const mats=[['Onboarding: os primeiros 90 dias de quem chega','O que preparar antes do primeiro dia e o que acompanhar nos três primeiros meses.','Guia e checklist','os-primeiros-90-dias-de-quem-chega.pdf?v=2'],['Bem-estar no trabalho sem orçamento','O que a pequena e a média empresa podem fazer pela saúde da equipe a partir do jeito como o trabalho é organizado.','Guia','bem-estar-no-trabalho-sem-orcamento.pdf?v=1'],['Diversidade e inclusão na pequena e na média empresa','Por onde começar, na contratação e no dia a dia da equipe.','Guia'],['NR-1 e riscos psicossociais: o que o dono precisa saber','O que a norma pede e por onde a empresa começa.','Guia'],['Descrição de cargo: modelo e exemplo','Um modelo para preencher e um exemplo pronto.','Modelo'],['Por que as pessoas saem','Como calcular a rotatividade e o que observar antes do pedido de demissão.','Guia e planilha']];
+  const mats=[['Onboarding: os primeiros 90 dias de quem chega','O que preparar antes do primeiro dia e o que acompanhar nos três primeiros meses.','Guia e checklist','os-primeiros-90-dias-de-quem-chega.pdf?v=2'],['Bem-estar no trabalho sem orçamento','O que a pequena e a média empresa podem fazer pela saúde da equipe a partir do jeito como o trabalho é organizado.','Guia','bem-estar-no-trabalho-sem-orcamento.pdf?v=1'],['Diversidade e inclusão na pequena e na média empresa','Por onde começar, na contratação e no dia a dia da equipe.','Guia'],['NR-1 e riscos psicossociais: o que o dono precisa saber','O que a norma pede e por onde a empresa começa.','Guia'],['Descrição de cargo: modelo e exemplo','Um modelo para preencher e um exemplo pronto.','Modelo'],['Por que as pessoas saem','Como calcular a rotatividade e o que observar antes do pedido de demissão.','Guia e planilha','por-que-as-pessoas-saem.pdf?v=1']];
   const prod=document.body.dataset.prod;
   const mem={get(){try{return localStorage.getItem('lo_cad')}catch(e){return null}},set(){try{localStorage.setItem('lo_cad','1')}catch(e){}}};
   const baixar=f=>{const a=document.createElement('a');a.href=f;a.download='';document.body.appendChild(a);a.click();a.remove()};
@@ -124,7 +124,7 @@ if(!quieto){
   const big=document.querySelector('.big');
   if(big){const alvoN=parseInt(big.textContent),suf=big.textContent.replace(/[0-9]/g,'');big.style.minWidth=big.offsetWidth+'px';big.textContent='0';
     const ioN=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;ioN.disconnect();const t0=performance.now(),d=1400;
-      const f=t=>{const k=Math.min(1,(t-t0)/d);big.textContent=Math.round(alvoN*(1-(1-k)**3))+(k===1?suf:'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.6});ioN.observe(big)}
+      const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/d));big.textContent=Math.round(alvoN*(1-(1-k)**3))+(k===1?suf:'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.6});ioN.observe(big)}
   // perguntas abrindo e fechando
   document.querySelectorAll('.faq details').forEach(d=>{const sm=d.querySelector('summary');let an=null;
     sm.addEventListener('click',e=>{e.preventDefault();if(an)an.cancel();const de=d.offsetHeight;
